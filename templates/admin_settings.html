@@ -1,0 +1,900 @@
+{% extends "base.html" %}
+
+{% block title %}系统设置 - VeviFlow Admin{% endblock %}
+
+{% block content %}
+<div class="flex h-screen bg-gray-100">
+    <aside class="w-64 bg-gray-800 text-white flex flex-col">
+        <div class="p-4 border-b border-gray-700">
+            <div class="flex items-center">
+                <img src="/static/images/favicon.png" alt="Logo" class="w-8 h-8 object-contain mr-2">
+                <span class="text-xl font-bold">VeviFlow Admin</span>
+            </div>
+        </div>
+        <nav class="p-4 flex-1 overflow-y-auto hide-scrollbar">
+            <ul class="space-y-2">
+                <li>
+                    <a href="/admin" class="flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-tachometer-alt mr-3"></i>
+                        控制台
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/users" class="flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-users mr-3"></i>
+                        用户管理
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/keys" class="flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-key mr-3"></i>
+                        密钥管理
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/models" class="flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-cube mr-3"></i>
+                        模型管理
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/pricing" class="flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-tags mr-3"></i>
+                        价格管理
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/providers" class="flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-truck mr-3"></i>
+                        供应商管理
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/redemption" class="flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-ticket-alt mr-3"></i>
+                        兑换码管理
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/usage" class="flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-chart-bar mr-3"></i>
+                        使用统计
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/settings" class="flex items-center p-3 bg-gray-700 rounded-lg">
+                        <i class="fas fa-cog mr-3"></i>
+                        系统设置
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div class="p-4 border-t border-gray-700">
+            <div class="flex items-center">
+                <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm font-medium">管理员</p>
+                    <p class="text-xs text-gray-400">admin@veviflow.com</p>
+                </div>
+            </div>
+            <button onclick="logout()" class="mt-3 w-full flex items-center justify-center p-2 text-gray-300 hover:bg-gray-700 rounded-lg">
+                <i class="fas fa-sign-out-alt mr-2"></i>
+                退出登录
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-auto">
+        <header class="bg-white shadow-sm p-4">
+            <div class="flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-gray-800">系统设置</h1>
+                <div class="flex space-x-2">
+                    <button onclick="saveSettings()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                        <i class="fas fa-save mr-2"></i>保存设置
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="p-6">
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div class="border-b border-gray-200">
+                    <nav class="flex -mb-px">
+                        <button onclick="switchTab('general')" id="tab-general" class="tab-btn px-6 py-3 text-sm font-medium border-b-2 border-blue-500 text-blue-600">
+                            <i class="fas fa-cog mr-2"></i>通用设置
+                        </button>
+                        <button onclick="switchTab('performance')" id="tab-performance" class="tab-btn px-6 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-tachometer-alt mr-2"></i>性能设置
+                        </button>
+                        <button onclick="switchTab('system')" id="tab-system" class="tab-btn px-6 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-server mr-2"></i>系统设置
+                        </button>
+                        <button onclick="switchTab('email')" id="tab-email" class="tab-btn px-6 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-envelope mr-2"></i>邮箱设置
+                        </button>
+                        <button onclick="switchTab('payment')" id="tab-payment" class="tab-btn px-6 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-credit-card mr-2"></i>支付设置
+                        </button>
+                    </nav>
+                </div>
+
+                <div class="p-6">
+                    <div id="panel-general" class="settings-panel">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">站点Logo</label>
+                                <div class="flex items-start space-x-4">
+                                    <div class="flex-shrink-0">
+                                        <div id="logoPreview" class="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 overflow-hidden">
+                                            <i class="fas fa-robot text-blue-400 text-2xl"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-1 space-y-2">
+                                        <input type="file" id="site_logo_file" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                                        <input type="hidden" id="site_logo" value="">
+                                        <p class="text-sm text-gray-500">推荐尺寸：128x128像素，支持JPG、PNG、GIF</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">站点名称</label>
+                                <input type="text" id="site_name"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">站点描述</label>
+                                <textarea id="site_description" rows="3"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">新用户初始余额</label>
+                                <input type="number" id="initial_balance" step="0.01"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="panel-performance" class="settings-panel hidden">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">每分钟最大请求数</label>
+                                <input type="number" id="max_requests_per_minute"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">请求超时时间（秒）</label>
+                                <input type="number" id="request_timeout"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="panel-system" class="settings-panel hidden">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">默认输入价格（每1M tokens）</label>
+                                <input type="number" id="default_price_input" step="0.0001" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">默认输出价格（每1M tokens）</label>
+                                <input type="number" id="default_price_output" step="0.0001"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="panel-email" class="settings-panel hidden">
+                        <div class="space-y-4">
+                            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+                                <div class="flex items-start">
+                                    <i class="fas fa-info-circle text-yellow-600 mt-0.5 mr-2"></i>
+                                    <div class="text-sm text-yellow-700">
+                                        <p class="font-medium">SMTP 配置说明</p>
+                                        <p class="mt-1">配置 SMTP 服务以支持邮箱验证、注册确认和密码重置功能。</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">SMTP 服务器地址</label>
+                                    <input type="text" id="smtp_host" placeholder="smtp.example.com"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">SMTP 端口</label>
+                                    <input type="number" id="smtp_port" placeholder="587"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">SMTP 用户名</label>
+                                    <input type="text" id="smtp_username" placeholder="user@example.com"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">SMTP 密码</label>
+                                    <input type="password" id="smtp_password" placeholder="••••••••"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">发件人邮箱</label>
+                                    <input type="email" id="smtp_from_email" placeholder="noreply@example.com"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">发件人名称</label>
+                                    <input type="text" id="smtp_from_name" placeholder="VeviFlow"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                            </div>
+
+                            <div class="flex items-center">
+                                <input type="checkbox" id="smtp_use_tls" checked class="w-4 h-4 text-blue-600 rounded">
+                                <label for="smtp_use_tls" class="ml-2 text-sm text-gray-700">使用 TLS 加密</label>
+                            </div>
+
+                            <div class="pt-4 border-t">
+                                <h3 class="text-md font-medium text-gray-800 mb-4">功能开关</h3>
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-700">邮箱绑定验证</p>
+                                            <p class="text-xs text-gray-500">用户绑定邮箱时发送验证码</p>
+                                        </div>
+                                        <input type="checkbox" id="email_verification_enabled" class="w-4 h-4 text-blue-600 rounded">
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-700">注册邮箱验证</p>
+                                            <p class="text-xs text-gray-500">新用户注册时发送验证码</p>
+                                        </div>
+                                        <input type="checkbox" id="email_register_enabled" class="w-4 h-4 text-blue-600 rounded">
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-700">密码重置功能</p>
+                                            <p class="text-xs text-gray-500">允许用户通过邮箱重置密码</p>
+                                        </div>
+                                        <input type="checkbox" id="email_reset_password_enabled" class="w-4 h-4 text-blue-600 rounded">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 border-t">
+                                <h3 class="text-md font-medium text-gray-800 mb-4">测试邮箱功能</h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">测试邮箱地址</label>
+                                        <div class="flex space-x-4">
+                                            <input type="email" id="test_email_address" placeholder="test@example.com"
+                                                class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                            <button onclick="sendTestEmail()" id="sendTestEmailBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                                                <i class="fas fa-envelope mr-2"></i>发送测试邮件
+                                            </button>
+                                        </div>
+                                        <p id="test-email-result" class="mt-2 text-sm"></p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">验证码测试</label>
+                                        <div class="flex space-x-4">
+                                            <input type="email" id="verification_test_email" placeholder="test@example.com"
+                                                class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                            <button onclick="sendVerificationCodeTest()" id="sendVerificationCodeBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                                                <i class="fas fa-key mr-2"></i>发送验证码
+                                            </button>
+                                        </div>
+                                        <div class="flex space-x-4 mt-2">
+                                            <input type="text" id="verification_test_code" placeholder="输入收到的验证码"
+                                                class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                            <button onclick="verifyCodeTest()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                                                <i class="fas fa-check mr-2"></i>验证
+                                            </button>
+                                        </div>
+                                        <p id="verification-test-result" class="mt-2 text-sm"></p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="pt-4 border-t">
+                                <button onclick="testSmtpConnection()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                                    <i class="fas fa-paper-plane mr-2"></i>测试 SMTP 连接
+                                </button>
+                                <p id="smtp-test-result" class="mt-2 text-sm"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="panel-payment" class="settings-panel hidden">
+                        <div class="space-y-4">
+                            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                                <div class="flex items-start">
+                                    <i class="fas fa-info-circle text-blue-600 mt-0.5 mr-2"></i>
+                                    <div class="text-sm text-blue-700">
+                                        <p class="font-medium">支付配置说明</p>
+                                        <p class="mt-1">配置支付方式以支持用户在线充值功能。</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">默认充值金额选项</label>
+                                <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                    <div class="flex items-center">
+                                        <input type="number" id="recharge_amount_1" value="10" step="1"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                        <span class="ml-2 text-gray-500">元</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="number" id="recharge_amount_2" value="50" step="1"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                        <span class="ml-2 text-gray-500">元</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="number" id="recharge_amount_3" value="100" step="1"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                        <span class="ml-2 text-gray-500">元</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="number" id="recharge_amount_4" value="200" step="1"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                        <span class="ml-2 text-gray-500">元</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="number" id="recharge_amount_5" value="500" step="1"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                        <span class="ml-2 text-gray-500">元</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="number" id="recharge_amount_6" value="1000" step="1"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                        <span class="ml-2 text-gray-500">元</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 border-t">
+                                <h3 class="text-md font-medium text-gray-800 mb-4">充值优惠</h3>
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-700">首充优惠</p>
+                                            <p class="text-xs text-gray-500">新用户首次充值享受额外赠送</p>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="first_recharge_bonus_enabled" class="w-4 h-4 text-blue-600 rounded">
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">首充赠送比例（%）</label>
+                                            <input type="number" id="first_recharge_bonus_percent" value="10" step="1" min="0" max="100"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">首充最大赠送金额</label>
+                                            <div class="flex items-center">
+                                                <input type="number" id="first_recharge_bonus_max" value="50" step="1" min="0"
+                                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                                <span class="ml-2 text-gray-500">元</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 border-t">
+                                <h3 class="text-md font-medium text-gray-800 mb-4">易支付配置</h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">易支付地址</label>
+                                        <input type="text" id="epay_url" value="https://zpayz.cn/"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                        <p class="text-xs text-gray-500 mt-1">您自己部署的易支付平台地址</p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">商户ID (PID)</label>
+                                        <input type="text" id="epay_pid"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">商户密钥</label>
+                                        <input type="text" id="epay_key"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">回调地址 (Notify URL)</label>
+                                        <input type="text" id="epay_notify_url" placeholder="https://your-domain.com/api/pay/notify"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                        <p class="text-xs text-gray-500 mt-1">异步回调地址，支付完成后易支付会POST到这里</p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">跳转地址 (Return URL)</label>
+                                        <input type="text" id="epay_return_url" placeholder="https://your-domain.com/recharge"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                        <p class="text-xs text-gray-500 mt-1">同步跳转地址，支付完成后浏览器跳转到这里</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 border-t">
+                                <h3 class="text-md font-medium text-gray-800 mb-4">使用统计</h3>
+                                <div class="space-y-4 bg-blue-50 p-4 rounded-lg">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">启用匿名使用统计</label>
+                                            <p class="text-xs text-gray-500">帮助我们改进，完全匿名，可随时关闭</p>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="analytics_enabled" class="w-4 h-4 text-blue-600 rounded mr-2">
+                                        </div>
+                                    </div>
+                                    <div class="text-xs text-gray-500 bg-white p-3 rounded border">
+                                        <p class="font-medium mb-2">📊 数据说明（完全匿名）：</p>
+                                        <ul class="list-disc list-inside space-y-1">
+                                            <li>随机生成的匿名ID（不包含任何个人信息）</li>
+                                            <li>系统启动等简单事件</li>
+                                            <li>版本号和平台信息</li>
+                                        </ul>
+                                        <p class="mt-2 font-medium mb-2">❌ 不收集的：</p>
+                                        <ul class="list-disc list-inside space-y-1">
+                                            <li>IP地址</li>
+                                            <li>用户信息</li>
+                                            <li>API密钥</li>
+                                            <li>任何隐私数据</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 border-t">
+                                <h3 class="text-md font-medium text-gray-800 mb-4">收款码设置</h3>
+                                <div class="space-y-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">支付宝收款码</label>
+                                        <div class="flex items-start space-x-4">
+                                            <div class="w-40 h-40 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center bg-gray-50 overflow-hidden" id="alipay-qr-preview">
+                                                <span class="text-gray-400 text-sm">暂无图片</span>
+                                            </div>
+                                            <div class="flex-1">
+                                                <input type="text" id="payment_alipay_qrcode" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 mb-2" placeholder="输入收款码图片URL">
+                                                <p class="text-xs text-gray-500">支持上传图片或输入图片链接</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">微信收款码</label>
+                                        <div class="flex items-start space-x-4">
+                                            <div class="w-40 h-40 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center bg-gray-50 overflow-hidden" id="wechat-qr-preview">
+                                                <span class="text-gray-400 text-sm">暂无图片</span>
+                                            </div>
+                                            <div class="flex-1">
+                                                <input type="text" id="payment_wechat_qrcode" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 mb-2" placeholder="输入收款码图片URL">
+                                                <p class="text-xs text-gray-500">支持上传图片或输入图片链接</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 border-t">
+                                <h3 class="text-md font-medium text-gray-800 mb-4">货币设置</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">货币符号</label>
+                                        <input type="text" id="currency_symbol" value="¥"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">货币代码</label>
+                                        <input type="text" id="currency_code" value="CNY"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">最小充值金额</label>
+                                        <div class="flex items-center">
+                                            <input type="number" id="min_recharge_amount" value="1" step="0.01" min="0"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                            <span class="ml-2 text-gray-500">元</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">最大充值金额</label>
+                                        <div class="flex items-center">
+                                            <input type="number" id="max_recharge_amount" value="10000" step="1" min="0"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                            <span class="ml-2 text-gray-500">元</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 border-t">
+                                <h3 class="text-md font-medium text-gray-800 mb-4">充值记录</h3>
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="text-sm text-gray-600">今日充值笔数</p>
+                                            <p class="text-2xl font-bold text-gray-800">0</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm text-gray-600">今日充值总额</p>
+                                            <p class="text-2xl font-bold text-green-600">¥0.00</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm text-gray-600">累计充值总额</p>
+                                            <p class="text-2xl font-bold text-blue-600">¥0.00</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm mt-6">
+                <h2 class="text-lg font-bold text-gray-800 mb-4">系统信息</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+                        <span class="text-gray-500">版本</span>
+                        <span class="text-gray-800 font-medium">3.0.0</span>
+                    </div>
+                    <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+                        <span class="text-gray-500">数据库</span>
+                        <span class="text-gray-800 font-medium">SQLite</span>
+                    </div>
+                    <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+                        <span class="text-gray-500">服务器状态</span>
+                        <span class="flex items-center text-green-600">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            正常
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let token = localStorage.getItem('token');
+let settings = [];
+let currentTab = 'general';
+
+function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/login';
+}
+
+function switchTab(tab) {
+    currentTab = tab;
+    
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('border-blue-500', 'text-blue-600');
+        btn.classList.add('border-transparent', 'text-gray-500');
+    });
+    
+    document.querySelectorAll('.settings-panel').forEach(panel => {
+        panel.classList.add('hidden');
+    });
+    
+    const activeBtn = document.getElementById(`tab-${tab}`);
+    activeBtn.classList.remove('border-transparent', 'text-gray-500');
+    activeBtn.classList.add('border-blue-500', 'text-blue-600');
+    
+    document.getElementById(`panel-${tab}`).classList.remove('hidden');
+}
+
+async function loadSettings() {
+    try {
+        const response = await fetch('/api/admin/settings', {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error('加载设置失败');
+        }
+
+        settings = await response.json();
+        settings.forEach(setting => {
+            const element = document.getElementById(setting.key);
+            if (element) {
+                if (element.type === 'checkbox') {
+                    element.checked = setting.value === 'true' || setting.value === true;
+                } else {
+                    element.value = setting.value;
+                }
+            }
+            
+            if (setting.key === 'payment_alipay_qrcode' && setting.value) {
+                const preview = document.getElementById('alipay-qr-preview');
+                preview.innerHTML = `<img src="${setting.value}" alt="支付宝收款码" class="w-full h-full object-contain">`;
+            }
+            if (setting.key === 'payment_wechat_qrcode' && setting.value) {
+                const preview = document.getElementById('wechat-qr-preview');
+                preview.innerHTML = `<img src="${setting.value}" alt="微信收款码" class="w-full h-full object-contain">`;
+            }
+        });
+        
+        document.getElementById('payment_alipay_qrcode')?.addEventListener('input', function() {
+            const preview = document.getElementById('alipay-qr-preview');
+            if (this.value) {
+                preview.innerHTML = `<img src="${this.value}" alt="支付宝收款码" class="w-full h-full object-contain">`;
+            } else {
+                preview.innerHTML = '<span class="text-gray-400 text-sm">暂无图片</span>';
+            }
+        });
+        
+        document.getElementById('payment_wechat_qrcode')?.addEventListener('input', function() {
+            const preview = document.getElementById('wechat-qr-preview');
+            if (this.value) {
+                preview.innerHTML = `<img src="${this.value}" alt="微信收款码" class="w-full h-full object-contain">`;
+            } else {
+                preview.innerHTML = '<span class="text-gray-400 text-sm">暂无图片</span>';
+            }
+        });
+        
+        // 处理site_logo预览
+        if (setting.key === 'site_logo' && setting.value) {
+            const preview = document.getElementById('logoPreview');
+            preview.innerHTML = `<img src="${setting.value}" alt="站点Logo" class="w-full h-full object-contain">`;
+            // 同时设置隐藏input的值
+            document.getElementById('site_logo').value = setting.value;
+        }
+        
+        // 监听logo文件选择
+        document.getElementById('site_logo_file')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const preview = document.getElementById('logoPreview');
+                    preview.innerHTML = `<img src="${event.target.result}" alt="站点Logo" class="w-full h-full object-contain">`;
+                    // 保存到隐藏的input中
+                    const logoInput = document.getElementById('site_logo');
+                    logoInput.value = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    } catch (error) {
+        console.error('加载设置失败:', error);
+    }
+}
+
+async function saveSettings() {
+    const settingsToSave = [];
+    const allInputs = document.querySelectorAll('input[id], textarea[id]');
+    
+    allInputs.forEach(input => {
+        // 跳过文件输入框，只处理隐藏input和其他类型
+        if (input.id && !input.id.startsWith('search') && input.id !== 'site_logo_file') {
+            let value;
+            if (input.type === 'checkbox') {
+                value = input.checked.toString();
+            } else {
+                value = input.value;
+            }
+            settingsToSave.push({
+                key: input.id,
+                value: value
+            });
+        }
+    });
+
+    try {
+        const response = await fetch('/api/admin/settings', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(settingsToSave)
+        });
+
+        if (!response.ok) {
+            throw new Error('保存设置失败');
+        }
+
+        alert('设置保存成功');
+    } catch (error) {
+        console.error('保存设置失败:', error);
+        alert('保存设置失败');
+    }
+}
+
+async function sendTestEmail() {
+    const email = document.getElementById('test_email_address').value;
+    const resultElement = document.getElementById('test-email-result');
+    
+    if (!email) {
+        resultElement.textContent = '请输入测试邮箱地址';
+        resultElement.className = 'mt-2 text-sm text-red-600';
+        return;
+    }
+    
+    resultElement.textContent = '正在发送...';
+    resultElement.className = 'mt-2 text-sm text-gray-600';
+    
+    try {
+        const response = await fetch('/api/admin/settings/send-test-email', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ email: email })
+        });
+
+        if (response.ok) {
+            resultElement.textContent = '✓ 测试邮件发送成功！';
+            resultElement.className = 'mt-2 text-sm text-green-600';
+        } else {
+            const error = await response.json();
+            resultElement.textContent = '✗ ' + (error.detail || '发送失败');
+            resultElement.className = 'mt-2 text-sm text-red-600';
+        }
+    } catch (error) {
+        console.error('发送测试邮件失败:', error);
+        resultElement.textContent = '✗ 发送失败，请检查网络连接';
+        resultElement.className = 'mt-2 text-sm text-red-600';
+    }
+}
+
+let verificationCountdown = 0;
+let verificationInterval = null;
+
+function updateVerificationCountdown() {
+    const btn = document.getElementById('sendVerificationCodeBtn');
+    if (verificationCountdown > 0) {
+        btn.disabled = true;
+        btn.textContent = `${verificationCountdown}秒后重试`;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+        verificationCountdown--;
+    } else {
+        btn.disabled = false;
+        btn.textContent = '发送验证码';
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        if (verificationInterval) {
+            clearInterval(verificationInterval);
+            verificationInterval = null;
+        }
+    }
+}
+
+async function sendVerificationCodeTest() {
+    const email = document.getElementById('verification_test_email').value;
+    const resultElement = document.getElementById('verification-test-result');
+    
+    if (!email) {
+        resultElement.textContent = '请输入邮箱地址';
+        resultElement.className = 'mt-2 text-sm text-red-600';
+        return;
+    }
+    
+    resultElement.textContent = '正在发送...';
+    resultElement.className = 'mt-2 text-sm text-gray-600';
+    
+    try {
+        const response = await fetch('/api/verification/send-code', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                email: email,
+                type: 'verify_email'
+            })
+        });
+
+        if (response.ok) {
+            resultElement.textContent = '✓ 验证码已发送，请查收邮件';
+            resultElement.className = 'mt-2 text-sm text-green-600';
+            verificationCountdown = 60;
+            updateVerificationCountdown();
+            verificationInterval = setInterval(updateVerificationCountdown, 1000);
+        } else {
+            const error = await response.json();
+            resultElement.textContent = '✗ ' + (error.detail || '发送失败');
+            resultElement.className = 'mt-2 text-sm text-red-600';
+        }
+    } catch (error) {
+        console.error('发送验证码失败:', error);
+        resultElement.textContent = '✗ 发送失败，请检查网络连接';
+        resultElement.className = 'mt-2 text-sm text-red-600';
+    }
+}
+
+async function verifyCodeTest() {
+    const email = document.getElementById('verification_test_email').value;
+    const code = document.getElementById('verification_test_code').value;
+    const resultElement = document.getElementById('verification-test-result');
+    
+    if (!email || !code) {
+        resultElement.textContent = '请输入邮箱地址和验证码';
+        resultElement.className = 'mt-2 text-sm text-red-600';
+        return;
+    }
+    
+    resultElement.textContent = '正在验证...';
+    resultElement.className = 'mt-2 text-sm text-gray-600';
+    
+    try {
+        const response = await fetch('/api/verification/verify-code', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                email: email,
+                code: code,
+                type: 'verify_email'
+            })
+        });
+
+        if (response.ok) {
+            resultElement.textContent = '✓ 验证码验证成功！';
+            resultElement.className = 'mt-2 text-sm text-green-600';
+        } else {
+            const error = await response.json();
+            resultElement.textContent = '✗ ' + (error.detail || '验证失败');
+            resultElement.className = 'mt-2 text-sm text-red-600';
+        }
+    } catch (error) {
+        console.error('验证码验证失败:', error);
+        resultElement.textContent = '✗ 验证失败，请检查网络连接';
+        resultElement.className = 'mt-2 text-sm text-red-600';
+    }
+}
+
+async function testSmtpConnection() {
+    const resultElement = document.getElementById('smtp-test-result');
+    resultElement.textContent = '正在测试...';
+    resultElement.className = 'mt-2 text-sm text-gray-600';
+
+    try {
+        const response = await fetch('/api/admin/settings/test-smtp', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (response.ok) {
+            resultElement.textContent = '✓ SMTP 连接测试成功！';
+            resultElement.className = 'mt-2 text-sm text-green-600';
+        } else {
+            const error = await response.json();
+            resultElement.textContent = '✗ ' + (error.detail || 'SMTP 连接测试失败');
+            resultElement.className = 'mt-2 text-sm text-red-600';
+        }
+    } catch (error) {
+        console.error('测试 SMTP 连接失败:', error);
+        resultElement.textContent = '✗ 测试失败，请检查网络连接';
+        resultElement.className = 'mt-2 text-sm text-red-600';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    if (!token) {
+        window.location.href = '/login';
+        return;
+    }
+    
+    loadSettings();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}VeviFlow - 首页{% endblock %}
+
+{% block content %}
+<nav class="bg-white shadow fixed top-0 left-0 right-0 z-50">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="flex justify-between h-16">
+            <div class="flex items-center">
+                <div class="flex-shrink-0 flex items-center">
+                    <img src="/static/images/favicon.png" alt="Logo" class="w-8 h-8 object-contain mr-2">
+                    <span class="text-xl font-bold text-gray-800">VeviFlow</span>
+                </div>
+                <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+                    <a href="#" onclick="switchContent('home'); return false;" id="nav-home" class="border-blue-500 text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                        首页
+                    </a>
+                    <a href="#" onclick="switchContent('models'); return false;" id="nav-models" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                        模型
+                    </a>
+                    <a href="#" onclick="switchContent('docs'); return false;" id="nav-docs" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                        文档
+                    </a>
+                    <a href="#" onclick="switchContent('about'); return false;" id="nav-about" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                        关于我们
+                    </a>
+                </div>
+            </div>
+            <div class="flex items-center" id="authButtons">
+                <a href="/login" class="text-gray-600 hover:text-gray-800 px-4 py-2 rounded-md text-sm font-medium">
+                    登录
+                </a>
+                <a href="/register" class="ml-4 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                    注册
+                </a>
+            </div>
+            <div class="flex items-center hidden" id="userButtons">
+                <a href="/dashboard" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                    进入控制台
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="pt-16">
+
+<div id="iframe-container">
+    <iframe 
+        id="main-iframe" 
+        src="https://hfkjvip.cn/ai/body.php" 
+        width="100%" 
+        height="100%" 
+        style="border: none; width: 100%; height: calc(100vh - 4rem);" 
+        frameborder="0" 
+        scrolling="auto" 
+        allowfullscreen
+    ></iframe>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function checkLoginStatus() {
+    const token = localStorage.getItem('token');
+    const authButtons = document.getElementById('authButtons');
+    const userButtons = document.getElementById('userButtons');
+    
+    if (token) {
+        authButtons.classList.add('hidden');
+        userButtons.classList.remove('hidden');
+    } else {
+        authButtons.classList.remove('hidden');
+        userButtons.classList.add('hidden');
+    }
+}
+
+function switchContent(content) {
+    const iframe = document.getElementById('main-iframe');
+    const navLinks = ['home', 'models', 'docs', 'about'];
+    
+    navLinks.forEach(link => {
+        const nav = document.getElementById(`nav-${link}`);
+        if (link === content) {
+            nav.classList.remove('border-transparent', 'text-gray-500');
+            nav.classList.add('border-blue-500', 'text-gray-900');
+        } else {
+            nav.classList.remove('border-blue-500', 'text-gray-900');
+            nav.classList.add('border-transparent', 'text-gray-500');
+        }
+    });
+    
+    switch(content) {
+        case 'home':
+            iframe.src = 'https://hfkjvip.cn/ai/body.php';
+            break;
+        case 'models':
+            iframe.src = '/models-iframe';
+            break;
+        case 'docs':
+            iframe.src = 'https://hfkjvip.cn/ai/doc.php';
+            break;
+        case 'about':
+            iframe.src = 'https://hfkjvip.cn/ai/about.php';
+            break;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    checkLoginStatus();
+});
+</script>
+{% endblock %}

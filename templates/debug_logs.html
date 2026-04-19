@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+
+{% block title %}调试日志 - VeviFlow{% endblock %}
+
+{% block content %}
+<div class="flex h-screen bg-gray-100">
+    <aside class="w-64 bg-gray-800 text-white flex flex-col">
+        <div class="p-4 border-b border-gray-700">
+            <div class="flex items-center">
+                <img src="/static/images/favicon.png" alt="Logo" class="w-8 h-8 object-contain mr-2">
+                <span class="text-xl font-bold">VeviFlow</span>
+            </div>
+        </div>
+        <nav class="p-4 flex-1 overflow-y-auto hide-scrollbar">
+            <ul class="space-y-2">
+                <li>
+                    <a href="/dashboard" class="flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-tachometer-alt mr-3"></i>
+                        控制台
+                    </a>
+                </li>
+                <li>
+                    <a href="/debug-logs" class="flex items-center p-3 bg-blue-600 rounded-lg">
+                        <i class="fas fa-bug mr-3"></i>
+                        调试日志
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div class="p-4 border-t border-gray-700">
+            <div class="flex items-center" id="userInfo">
+                <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm font-medium" id="userName">加载中...</p>
+                    <p class="text-xs text-gray-400" id="userEmail">...</p>
+                </div>
+            </div>
+            <button onclick="logout()" class="mt-3 w-full flex items-center justify-center p-2 text-gray-300 hover:bg-gray-700 rounded-lg">
+                <i class="fas fa-sign-out-alt mr-2"></i>
+                退出登录
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-auto">
+        <header class="bg-white shadow-sm p-4">
+            <div class="flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-gray-800">🔧 调试日志</h1>
+                <div class="flex space-x-3">
+                    <button onclick="refreshLogs()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">
+                        <i class="fas fa-sync-alt mr-2"></i>刷新
+                    </button>
+                    <button onclick="clearLogs()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium">
+                        <i class="fas fa-trash mr-2"></i>清除
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">总请求</p>
+                            <p class="text-3xl font-bold text-blue-600" id="totalRequests">0</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-list text-blue-600"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">成功</p>
+                            <p class="text-3xl font-bold text-green-600" id="successRequests">0</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-check-circle text-green-600"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">失败</p>
+                            <p class="text-3xl font-bold text-red-600" id="errorRequests">0</p>
+                        </div>
+                        <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-times-circle text-red-600"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">总Token</p>
+                            <p class="text-3xl font-bold text-purple-600" id="totalTokens">0</p>
+                        </div>
+                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-coins text-purple-600"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm">
+                <h2 class="text-lg font-bold text-gray-800 mb-4">请求日志</h2>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full">
+                        <thead>
+                            <tr class="border-b bg-gray-50">
+                                <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">ID</th>
+                                <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">时间</th>
+                                <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">模型</th>
+                                <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">端点</th>
+                                <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">状态</th>
+                                <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Token</th>
+                                <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">耗时</th>
+                                <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody">
+                            <tr class="text-center text-gray-500">
+                                <td colspan="8" class="py-8">加载中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div id="logDetailModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full mx-4 max-h-[80vh] overflow-hidden">
+        <div class="p-6 border-b flex justify-between items-center">
+            <h3 class="text-xl font-bold text-gray-800">请求详情</h3>
+            <button onclick="closeModal()" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="p-6 overflow-y-auto max-h-[60vh]" id="modalContent">
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let token = localStorage.getItem('token');
+let user = JSON.parse(localStorage.getItem('user') || '{}');
+
+function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/login';
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return '';
+    let date;
+    try {
+        if (dateStr.includes('T')) {
+            date = new Date(dateStr);
+        } else {
+            date = new Date(dateStr + 'Z');
+        }
+        if (isNaN(date.getTime())) {
+            return dateStr;
+        }
+        date = new Date(date.getTime() + 8 * 60 * 60 * 1000);
+        return date.toLocaleString('zh-CN', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+        });
+    } catch (e) {
+        return dateStr;
+    }
+}
+
+function formatJson(obj) {
+    if (!obj) return '';
+    try {
+        if (typeof obj === 'string') {
+            return JSON.stringify(JSON.parse(obj), null, 2);
+        }
+        return JSON.stringify(obj, null, 2);
+    } catch (e) {
+        return obj;
+    }
+}
+
+async function loadLogs() {
+    try {
+        const response = await fetch('/api/admin/requests?limit=100', {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error('加载日志失败');
+        }
+
+        const logs = await response.json();
+        const tableBody = document.getElementById('logsTableBody');
+        
+        let totalRequests = logs.length;
+        let successRequests = 0;
+        let errorRequests = 0;
+        let totalTokens = 0;
+
+        logs.forEach(log => {
+            if (log.status_code >= 200 && log.status_code < 300) {
+                successRequests++;
+            } else {
+                errorRequests++;
+            }
+            totalTokens += log.total_tokens || 0;
+        });
+
+        document.getElementById('totalRequests').textContent = totalRequests;
+        document.getElementById('successRequests').textContent = successRequests;
+        document.getElementById('errorRequests').textContent = errorRequests;
+        document.getElementById('totalTokens').textContent = totalTokens.toLocaleString();
+
+        if (logs.length === 0) {
+            tableBody.innerHTML = `
+                <tr class="text-center text-gray-500">
+                    <td colspan="8" class="py-8">暂无请求记录</td>
+                </tr>
+            `;
+            return;
+        }
+
+        tableBody.innerHTML = logs.map(req => `
+            <tr class="border-b hover:bg-gray-50">
+                <td class="py-3 px-4 text-sm text-gray-700 font-mono">${req.id}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">${formatDate(req.created_at)}</td>
+                <td class="py-3 px-4 text-sm text-gray-700 font-medium">${req.model || '-'}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">${req.endpoint}</td>
+                <td class="py-3 px-4 text-sm">
+                    <span class="px-2 py-1 rounded-full text-xs ${req.status_code >= 200 && req.status_code < 300 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                        ${req.status_code}
+                    </span>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">
+                    <span class="text-blue-600">${req.prompt_tokens}</span> +
+                    <span class="text-green-600">${req.completion_tokens}</span> =
+                    <span class="font-bold text-purple-600">${req.total_tokens}</span>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">${(req.execution_time || 0).toFixed(3)}s</td>
+                <td class="py-3 px-4 text-sm">
+                    <button onclick="viewDetail(${req.id})" class="text-blue-600 hover:text-blue-800">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (error) {
+        console.error('加载日志失败:', error);
+        document.getElementById('logsTableBody').innerHTML = `
+            <tr class="text-center text-gray-500">
+                <td colspan="8" class="py-8">加载失败: ${error.message}</td>
+            </tr>
+        `;
+    }
+}
+
+async function viewDetail(id) {
+    try {
+        const response = await fetch(`/api/admin/requests?limit=100`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        const logs = await response.json();
+        const log = logs.find(l => l.id === id);
+        
+        if (log) {
+            document.getElementById('modalContent').innerHTML = `
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-sm text-gray-500">请求ID</p>
+                            <p class="font-mono text-lg">${log.id}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">时间</p>
+                            <p>${formatDate(log.created_at)}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">模型</p>
+                            <p class="font-medium">${log.model || '-'}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">端点</p>
+                            <p>${log.endpoint}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">状态码</p>
+                            <p>
+                                <span class="px-2 py-1 rounded-full text-sm ${log.status_code >= 200 && log.status_code < 300 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                                    ${log.status_code}
+                                </span>
+                            </p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">耗时</p>
+                            <p>${(log.execution_time || 0).toFixed(3)}s</p>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 mb-2">Token 使用</p>
+                        <div class="bg-gray-50 p-3 rounded-lg">
+                            <span class="text-blue-600 font-medium">Prompt: ${log.prompt_tokens}</span>
+                            <span class="mx-3">|</span>
+                            <span class="text-green-600 font-medium">Completion: ${log.completion_tokens}</span>
+                            <span class="mx-3">|</span>
+                            <span class="text-purple-600 font-medium">Total: ${log.total_tokens}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 mb-2">费用</p>
+                        <p class="text-xl font-bold text-orange-600">¥${(log.cost || 0).toFixed(6)}</p>
+                    </div>
+                </div>
+            `;
+            document.getElementById('logDetailModal').classList.remove('hidden');
+            document.getElementById('logDetailModal').classList.add('flex');
+        }
+    } catch (error) {
+        console.error('获取详情失败:', error);
+    }
+}
+
+function closeModal() {
+    document.getElementById('logDetailModal').classList.add('hidden');
+    document.getElementById('logDetailModal').classList.remove('flex');
+}
+
+function refreshLogs() {
+    loadLogs();
+}
+
+function clearLogs() {
+    if (confirm('确定要清除所有日志显示吗？（不会删除数据库记录）')) {
+        document.getElementById('logsTableBody').innerHTML = `
+            <tr class="text-center text-gray-500">
+                <td colspan="8" class="py-8">请点击刷新查看日志</td>
+            </tr>
+        `;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', async function() {
+    if (!token) {
+        window.location.href = '/login';
+        return;
+    }
+    
+    // 检查是否是管理员
+    try {
+        const response = await fetch('/api/auth/me', {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        
+        if (!response.ok) {
+            window.location.href = '/login';
+            return;
+        }
+        
+        const currentUser = await response.json();
+        if (!currentUser.is_admin) {
+            window.location.href = '/dashboard';
+            return;
+        }
+        
+        // 更新用户信息
+        localStorage.setItem('user', JSON.stringify(currentUser));
+        document.getElementById('userName').textContent = currentUser.username || '用户';
+        document.getElementById('userEmail').textContent = currentUser.email || '';
+        
+    } catch (e) {
+        console.error('检查管理员权限失败:', e);
+        window.location.href = '/dashboard';
+        return;
+    }
+    
+    loadLogs();
+    setInterval(loadLogs, 10000);
+});
+</script>
+{% endblock %}

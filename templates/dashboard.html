@@ -1,0 +1,568 @@
+{% extends "base.html" %}
+
+{% block title %}控制台 - VeviFlow{% endblock %}
+
+{% block content %}
+<div class="flex h-screen bg-gray-100">
+    <aside class="w-64 bg-white shadow-lg flex flex-col">
+        <div class="p-4 border-b">
+            <div class="flex items-center">
+                <img src="/static/images/favicon.png" alt="Logo" class="w-8 h-8 object-contain mr-2">
+                <span class="text-xl font-bold text-gray-800" id="siteName">VeviFlow</span>
+            </div>
+        </div>
+        <nav class="p-4 flex-1 overflow-y-auto hide-scrollbar">
+            <ul class="space-y-2">
+                <li>
+                    <a href="/dashboard" class="flex items-center p-3 text-gray-700 bg-blue-50 text-blue-700 rounded-lg">
+                        <i class="fas fa-tachometer-alt mr-3"></i>
+                        控制台
+                    </a>
+                </li>
+                <li>
+                    <a href="/api-keys" class="flex items-center p-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-key mr-3"></i>
+                        API 密钥
+                    </a>
+                </li>
+                <li>
+                    <a href="/models" class="flex items-center p-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-store mr-3"></i>
+                        模型广场
+                    </a>
+                </li>
+                <li>
+                    <a href="/easydoc" class="flex items-center p-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-book mr-3"></i>
+                        文档
+                    </a>
+                </li>
+                <li>
+                    <a href="/chat" class="flex items-center p-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-comment-dots mr-3"></i>
+                        聊天
+                    </a>
+                </li>
+                <li>
+                    <a href="/usage" class="flex items-center p-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-chart-bar mr-3"></i>
+                        使用统计
+                    </a>
+                </li>
+                <li>
+                    <a href="/recharge" class="flex items-center p-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-wallet mr-3"></i>
+                        余额充值
+                    </a>
+                </li>
+                <li>
+                    <a href="/settings" class="flex items-center p-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-cog mr-3"></i>
+                        账户设置
+                    </a>
+                </li>
+                <li id="adminLink" class="hidden">
+                    <a href="/admin" class="flex items-center p-3 text-purple-700 hover:bg-purple-50 rounded-lg">
+                        <i class="fas fa-user-shield mr-3"></i>
+                        管理面板
+                    </a>
+                </li>
+                <li id="debugLink" class="hidden">
+                    <a href="/debug-logs" class="flex items-center p-3 text-red-600 hover:bg-red-50 rounded-lg">
+                        <i class="fas fa-bug mr-3"></i>
+                        调试日志
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div class="p-4 border-t">
+            <div class="flex items-center">
+                <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold" id="userAvatar">
+                    U
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm font-medium text-gray-700" id="userName">用户名</p>
+                    <p class="text-xs text-gray-500" id="userEmail">user@example.com</p>
+                </div>
+            </div>
+            <button onclick="logout()" class="mt-3 w-full flex items-center justify-center p-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+                <i class="fas fa-sign-out-alt mr-2"></i>
+                退出登录
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col overflow-hidden">
+        <header class="bg-white shadow-sm p-4 flex-shrink-0">
+            <div class="flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-gray-800" id="pageTitle">控制台</h1>
+            </div>
+        </header>
+
+        <div id="dashboardContent" class="flex-1 overflow-auto">
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500">今日请求</p>
+                                <p class="text-3xl font-bold text-gray-800" id="todayRequests">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-exchange-alt text-blue-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500">本月请求</p>
+                                <p class="text-3xl font-bold text-gray-800" id="monthRequests">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-chart-line text-green-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500">当前余额</p>
+                                <p class="text-3xl font-bold text-blue-600" id="currentBalance">¥0.00</p>
+                            </div>
+                            <div class="w-12 h-12 bg-cyan-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-wallet text-cyan-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500">今日Token消耗</p>
+                                <p class="text-3xl font-bold text-gray-800" id="todayTokens">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-coins text-yellow-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500">本月Token消耗</p>
+                                <p class="text-3xl font-bold text-gray-800" id="monthTokens">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-credit-card text-purple-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500">累计Token消耗</p>
+                                <p class="text-3xl font-bold text-red-600" id="totalTokens">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-chart-pie text-red-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h2 class="text-lg font-bold text-gray-800 mb-4">API 密钥</h2>
+                        <div class="space-y-4" id="apiKeysList">
+                            <div class="text-center py-8 text-gray-500">
+                                <i class="fas fa-key text-4xl mb-2"></i>
+                                <p>加载中...</p>
+                            </div>
+                        </div>
+                        <button onclick="window.location.href='/api-keys'" class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg font-medium">
+                            <i class="fas fa-plus mr-2"></i>管理密钥
+                        </button>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h2 class="text-lg font-bold text-gray-800 mb-4">快速开始</h2>
+                        <div class="space-y-4">
+                            <a href="/api-keys" class="block p-4 border rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors">
+                                <div class="flex items-center">
+                                    <i class="fas fa-key text-blue-600 text-xl mr-3"></i>
+                                    <div>
+                                        <p class="font-medium text-gray-800">创建 API 密钥</p>
+                                        <p class="text-sm text-gray-500">立即创建您的第一个 API 密钥</p>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="/models" class="block p-4 border rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors">
+                                <div class="flex items-center">
+                                    <i class="fas fa-store text-orange-600 text-xl mr-3"></i>
+                                    <div>
+                                        <p class="font-medium text-gray-800">模型广场</p>
+                                        <p class="text-sm text-gray-500">浏览可用的 AI 模型</p>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="/recharge" class="block p-4 border rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors">
+                                <div class="flex items-center">
+                                    <i class="fas fa-wallet text-purple-600 text-xl mr-3"></i>
+                                    <div>
+                                        <p class="font-medium text-gray-800">余额充值</p>
+                                        <p class="text-sm text-gray-500">为您的账户充值</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 bg-white p-6 rounded-xl shadow-sm">
+                    <h2 class="text-lg font-bold text-gray-800 mb-4">最近使用</h2>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">时间</th>
+                                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">模型</th>
+                                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">端点</th>
+                                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Token</th>
+                                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">费用</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentUsageTable">
+                                <tr class="text-center text-gray-500">
+                                    <td colspan="5" class="py-8">加载中...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="clientContent" class="hidden flex-1 flex flex-col">
+            <div class="flex-1 p-6 pt-2">
+                <iframe src="https://web.chatboxai.app/" class="w-full h-full border-0 rounded-xl shadow-sm"></iframe>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let token = localStorage.getItem('token');
+
+async function loadSiteSettings() {
+    try {
+        const response = await fetch('/api/auth/settings');
+        if (response.ok) {
+            const settings = await response.json();
+            
+            // 更新站点名称
+            if (settings.site_name) {
+                document.getElementById('siteName').textContent = settings.site_name;
+                // 更新页面标题
+                document.title = document.title.replace('VeviFlow', settings.site_name);
+            }
+            
+            // 强制使用默认Logo，不更新站点Logo
+            // if (settings.site_logo) {
+            //     const logoContainer = document.getElementById('siteLogoContainer');
+            //     logoContainer.innerHTML = `<img src="${settings.site_logo}" alt="站点Logo" class="w-full h-full object-contain">`;
+            // }
+        }
+    } catch (error) {
+        console.error('加载站点设置失败:', error);
+    }
+}
+
+function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/login';
+}
+
+function showClient() {
+    document.getElementById('dashboardContent').classList.add('hidden');
+    document.getElementById('clientContent').classList.remove('hidden');
+    document.getElementById('pageTitle').textContent = '客户端使用';
+    
+    document.getElementById('clientMenu').classList.add('bg-blue-50', 'text-blue-700');
+    document.getElementById('clientMenu').classList.remove('hover:bg-gray-100');
+    document.getElementById('dashboardMenu').classList.remove('bg-blue-50', 'text-blue-700');
+    document.getElementById('dashboardMenu').classList.add('hover:bg-gray-100');
+}
+
+function showDashboard() {
+    document.getElementById('clientContent').classList.add('hidden');
+    document.getElementById('dashboardContent').classList.remove('hidden');
+    document.getElementById('pageTitle').textContent = '控制台';
+    
+    document.getElementById('dashboardMenu').classList.add('bg-blue-50', 'text-blue-700');
+    document.getElementById('dashboardMenu').classList.remove('hover:bg-gray-100');
+    document.getElementById('clientMenu').classList.remove('bg-blue-50', 'text-blue-700');
+    document.getElementById('clientMenu').classList.add('hover:bg-gray-100');
+}
+
+function checkAdminStatus() {
+    const userStr = localStorage.getItem('user');
+    if (userStr) {
+        try {
+            const user = JSON.parse(userStr);
+            if (user.is_admin) {
+                document.getElementById('adminLink').classList.remove('hidden');
+                document.getElementById('debugLink').classList.remove('hidden');
+            }
+        } catch (e) {
+            console.error('解析用户信息失败:', e);
+        }
+    }
+}
+
+async function loadUserInfo() {
+    try {
+        const response = await fetch('/api/auth/me', {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (response.ok) {
+            const user = await response.json();
+            
+            // 更新 localStorage 中的用户信息
+            localStorage.setItem('user', JSON.stringify(user));
+            
+            document.getElementById('userName').textContent = user.username;
+            document.getElementById('userEmail').textContent = user.email;
+            
+            const avatar = document.getElementById('userAvatar');
+            avatar.textContent = user.username.charAt(0).toUpperCase();
+            
+            const balanceSpan = document.getElementById('balanceDisplay');
+            if (balanceSpan) {
+                balanceSpan.textContent = '¥' + (user.balance || 0).toFixed(2);
+            }
+            
+            // 更新当前余额卡片
+            const currentBalanceElement = document.getElementById('currentBalance');
+            if (currentBalanceElement) {
+                currentBalanceElement.textContent = '¥' + (user.balance || 0).toFixed(2);
+            }
+            
+            // 显示管理员链接
+            if (user.is_admin) {
+                document.getElementById('adminLink').classList.remove('hidden');
+                document.getElementById('debugLink').classList.remove('hidden');
+            }
+        }
+    } catch (e) {
+        console.error('加载用户信息失败:', e);
+        // 如果 API 失败，尝试从 localStorage 读取
+        const userStr = localStorage.getItem('user');
+        if (userStr) {
+            try {
+                const user = JSON.parse(userStr);
+                
+                document.getElementById('userName').textContent = user.username;
+                document.getElementById('userEmail').textContent = user.email;
+                
+                const avatar = document.getElementById('userAvatar');
+                avatar.textContent = user.username.charAt(0).toUpperCase();
+                
+                const balanceSpan = document.getElementById('balanceDisplay');
+                if (balanceSpan) {
+                    balanceSpan.textContent = '¥' + (user.balance || 0).toFixed(2);
+                }
+                
+                // 更新当前余额卡片
+                const currentBalanceElement = document.getElementById('currentBalance');
+                if (currentBalanceElement) {
+                    currentBalanceElement.textContent = '¥' + (user.balance || 0).toFixed(2);
+                }
+                
+                // 显示管理员链接
+                if (user.is_admin) {
+                    document.getElementById('adminLink').classList.remove('hidden');
+                    document.getElementById('debugLink').classList.remove('hidden');
+                }
+            } catch (e2) {
+                console.error('解析本地用户信息失败:', e2);
+            }
+        }
+    }
+}
+
+function maskKey(key) {
+    if (!key) return '';
+    return key.substring(0, 7) + '...' + key.substring(key.length - 4);
+}
+
+async function loadApiKeys() {
+    try {
+        const response = await fetch('/api/api-keys', {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error('加载密钥失败');
+        }
+
+        const apiKeys = await response.json();
+        const listContainer = document.getElementById('apiKeysList');
+
+        if (apiKeys.length === 0) {
+            listContainer.innerHTML = `
+                <div class="text-center py-8 text-gray-500">
+                    <i class="fas fa-key text-4xl mb-2"></i>
+                    <p>您还没有创建任何 API 密钥</p>
+                </div>
+            `;
+            return;
+        }
+
+        listContainer.innerHTML = apiKeys.slice(0, 2).map(key => `
+            <div class="border rounded-lg p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500">${key.name}</p>
+                        <p class="text-sm font-mono text-gray-700">${maskKey(key.key)}</p>
+                    </div>
+                    <span class="px-2 py-1 text-xs font-medium ${key.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'} rounded-full">
+                        ${key.is_active ? '激活' : '已停用'}
+                    </span>
+                </div>
+            </div>
+        `).join('');
+    } catch (error) {
+        console.error('加载密钥失败:', error);
+        document.getElementById('apiKeysList').innerHTML = `
+            <div class="text-center py-8 text-gray-500">
+                <i class="fas fa-exclamation-circle text-4xl mb-2"></i>
+                <p>加载失败</p>
+            </div>
+        `;
+    }
+}
+
+async function loadUsageStats() {
+    try {
+        const response = await fetch('/api/usage/stats', {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error('加载统计失败');
+        }
+
+        const stats = await response.json();
+        
+        document.getElementById('todayRequests').textContent = stats.today_requests;
+        document.getElementById('monthRequests').textContent = stats.month_requests;
+        document.getElementById('todayTokens').textContent = stats.today_tokens.toLocaleString();
+        document.getElementById('monthTokens').textContent = (stats.month_tokens / 1000000).toFixed(2) + ' M';
+        document.getElementById('totalTokens').textContent = (stats.total_tokens / 1000000).toFixed(2) + ' M';
+    } catch (error) {
+        console.error('加载统计失败:', error);
+    }
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return '';
+    let date;
+    try {
+        if (dateStr.includes('T')) {
+            date = new Date(dateStr);
+        } else {
+            date = new Date(dateStr + 'Z');
+        }
+        if (isNaN(date.getTime())) {
+            return dateStr;
+        }
+        // 手动添加 8 小时（中国时区 UTC+8）
+        date = new Date(date.getTime() + 8 * 60 * 60 * 1000);
+        return date.toLocaleString('zh-CN', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+        });
+    } catch (e) {
+        return dateStr;
+    }
+}
+
+async function loadRecentUsage() {
+    try {
+        const response = await fetch('/api/usage/recent', {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error('加载最近使用失败');
+        }
+
+        const recent = await response.json();
+        const tableBody = document.getElementById('recentUsageTable');
+
+        if (recent.length === 0) {
+            tableBody.innerHTML = `
+                <tr class="text-center text-gray-500">
+                    <td colspan="5" class="py-8">暂无使用记录</td>
+                </tr>
+            `;
+            return;
+        }
+
+        tableBody.innerHTML = recent.map(req => `
+            <tr class="border-b">
+                <td class="py-3 px-4 text-sm text-gray-700">${formatDate(req.created_at)}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">${req.model}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">${req.endpoint}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">${req.total_tokens}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">¥${req.cost.toFixed(6)}</td>
+            </tr>
+        `).join('');
+    } catch (error) {
+        console.error('加载最近使用失败:', error);
+        document.getElementById('recentUsageTable').innerHTML = `
+            <tr class="text-center text-gray-500">
+                <td colspan="5" class="py-8">加载失败</td>
+            </tr>
+        `;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    if (!token) {
+        window.location.href = '/login';
+        return;
+    }
+    
+    loadSiteSettings();
+    checkAdminStatus();
+    loadUserInfo();
+    loadApiKeys();
+    loadUsageStats();
+    loadRecentUsage();
+    
+    // 每5秒自动刷新一次余额和统计数据
+    setInterval(function() {
+        loadUserInfo();
+        loadUsageStats();
+    }, 5000);
+});
+</script>
+{% endblock %}

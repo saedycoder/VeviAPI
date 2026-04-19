@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}聊天 - VeviFlow{% endblock %}
+
+{% block content %}
+<div class="flex h-screen bg-gray-100">
+    <aside class="w-64 bg-white shadow-lg flex flex-col">
+        <div class="p-4 border-b">
+            <div class="flex items-center">
+                <img src="/static/images/favicon.png" alt="Logo" class="w-8 h-8 object-contain mr-2">
+                <span class="text-xl font-bold text-gray-800">VeviFlow</span>
+            </div>
+        </div>
+        <nav class="p-4 flex-1 overflow-y-auto hide-scrollbar">
+            <ul class="space-y-2">
+                <li>
+                    <a href="/dashboard" class="flex items-center p-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-tachometer-alt mr-3"></i>
+                        控制台
+                    </a>
+                </li>
+                <li>
+                    <a href="/api-keys" class="flex items-center p-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-key mr-3"></i>
+                        API 密钥
+                    </a>
+                </li>
+                <li>
+                    <a href="/models" class="flex items-center p-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-store mr-3"></i>
+                        模型广场
+                    </a>
+                </li>
+                <li>
+                    <a href="/easydoc" class="flex items-center p-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-book mr-3"></i>
+                        文档
+                    </a>
+                </li>
+                <li>
+                    <a href="/chat" class="flex items-center p-3 text-gray-700 bg-blue-50 text-blue-700 rounded-lg">
+                        <i class="fas fa-comment-dots mr-3"></i>
+                        聊天
+                    </a>
+                </li>
+                <li>
+                    <a href="/usage" class="flex items-center p-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-chart-bar mr-3"></i>
+                        使用统计
+                    </a>
+                </li>
+                <li>
+                    <a href="/recharge" class="flex items-center p-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-wallet mr-3"></i>
+                        余额充值
+                    </a>
+                </li>
+                <li>
+                    <a href="/settings" class="flex items-center p-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-cog mr-3"></i>
+                        账户设置
+                    </a>
+                </li>
+                <li id="adminLink" class="hidden">
+                    <a href="/admin" class="flex items-center p-3 text-purple-700 hover:bg-purple-50 rounded-lg">
+                        <i class="fas fa-user-shield mr-3"></i>
+                        管理面板
+                    </a>
+                </li>
+                <li id="debugLink" class="hidden">
+                    <a href="/debug-logs" class="flex items-center p-3 text-red-600 hover:bg-red-50 rounded-lg">
+                        <i class="fas fa-bug mr-3"></i>
+                        调试日志
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div class="p-4 border-t">
+            <div class="flex items-center">
+                <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold" id="userAvatar">
+                    U
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm font-medium text-gray-700" id="userName">用户名</p>
+                    <p class="text-xs text-gray-500" id="userEmail">user@example.com</p>
+                </div>
+            </div>
+            <button onclick="logout()" class="mt-3 w-full flex items-center justify-center p-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+                <i class="fas fa-sign-out-alt mr-2"></i>
+                退出登录
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col overflow-hidden">
+        <header class="bg-white shadow-sm p-4">
+            <div class="flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-gray-800">聊天</h1>
+            </div>
+        </header>
+
+        <div class="flex-1 p-6 pt-2">
+            <iframe src="https://web.chatboxai.app/" class="w-full h-full border-0 rounded-xl shadow-sm"></iframe>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let token = localStorage.getItem('token');
+
+function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/login';
+}
+
+function checkAdminStatus() {
+    const userStr = localStorage.getItem('user');
+    if (userStr) {
+        try {
+            const user = JSON.parse(userStr);
+            if (user.is_admin) {
+                document.getElementById('adminLink').classList.remove('hidden');
+                document.getElementById('debugLink').classList.remove('hidden');
+            }
+        } catch (e) {
+            console.error('解析用户信息失败:', e);
+        }
+    }
+}
+
+async function loadUserInfo() {
+    try {
+        const response = await fetch('/api/auth/me', {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (response.ok) {
+            const user = await response.json();
+            
+            localStorage.setItem('user', JSON.stringify(user));
+            
+            document.getElementById('userName').textContent = user.username;
+            document.getElementById('userEmail').textContent = user.email;
+            
+            const avatar = document.getElementById('userAvatar');
+            avatar.textContent = user.username.charAt(0).toUpperCase();
+            
+            const balanceSpan = document.getElementById('balanceDisplay');
+            if (balanceSpan) {
+                balanceSpan.textContent = '¥' + (user.balance || 0).toFixed(2);
+            }
+            
+            checkAdminStatus();
+        }
+    } catch (e) {
+        console.error('加载用户信息失败:', e);
+        const userStr = localStorage.getItem('user');
+        if (userStr) {
+            try {
+                const user = JSON.parse(userStr);
+                
+                document.getElementById('userName').textContent = user.username;
+                document.getElementById('userEmail').textContent = user.email;
+                
+                const avatar = document.getElementById('userAvatar');
+                avatar.textContent = user.username.charAt(0).toUpperCase();
+                
+                const balanceSpan = document.getElementById('balanceDisplay');
+                if (balanceSpan) {
+                    balanceSpan.textContent = '¥' + (user.balance || 0).toFixed(2);
+                }
+            } catch (e2) {
+                console.error('解析本地用户信息失败:', e2);
+            }
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    if (!token) {
+        window.location.href = '/login';
+        return;
+    }
+    
+    loadUserInfo();
+});
+</script>
+{% endblock %}

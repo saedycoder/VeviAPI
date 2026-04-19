@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+
+{% block title %}登录 - VeviFlow{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <div>
+            <div class="flex justify-center">
+                <div class="flex items-center">
+                    <div id="siteLogoContainer" class="w-10 h-10 flex items-center justify-center mr-2 overflow-hidden">
+                        <img src="/static/images/favicon.png" alt="Logo" class="w-full h-full object-contain">
+                    </div>
+                    <span class="text-2xl font-bold text-gray-800" id="siteName">VeviFlow</span>
+                </div>
+            </div>
+            <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900" id="formTitle">
+                登录您的账户
+            </h2>
+            <p class="mt-2 text-center text-sm text-gray-600" id="formSubtitle">
+                还没有账户？
+                <a href="/register" class="font-medium text-blue-600 hover:text-blue-500">
+                    立即注册
+                </a>
+            </p>
+        </div>
+        
+        <!-- 登录表单 -->
+        <form class="mt-8 space-y-6" id="loginForm">
+            <div class="rounded-md shadow-sm -space-y-px">
+                <div>
+                    <label for="username" class="sr-only">用户名或邮箱</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-user text-gray-400"></i>
+                        </div>
+                        <input id="username" name="username" type="text" required
+                            class="appearance-none rounded-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
+                            placeholder="用户名或邮箱">
+                    </div>
+                </div>
+                <div>
+                    <label for="password" class="sr-only">密码</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <input id="password" name="password" type="password" required
+                            class="appearance-none rounded-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
+                            placeholder="密码">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <input id="remember-me" name="remember-me" type="checkbox"
+                        class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                    <label for="remember-me" class="ml-2 block text-sm text-gray-900">
+                        记住我
+                    </label>
+                </div>
+
+                <div class="text-sm">
+                    <a href="#" onclick="showResetPassword(); return false;" class="font-medium text-blue-600 hover:text-blue-500">
+                        忘记密码？
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <button type="submit"
+                    class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    <span class="absolute left-0 inset-y-0 flex items-center pl-3">
+                        <i class="fas fa-sign-in-alt text-blue-300 group-hover:text-blue-200"></i>
+                    </span>
+                    登录
+                </button>
+            </div>
+        </form>
+
+        <!-- 重置密码表单 -->
+        <form class="mt-8 space-y-6 hidden" id="resetPasswordForm">
+            <div class="rounded-md shadow-sm space-y-4">
+                <div>
+                    <label for="resetEmail" class="sr-only">邮箱地址</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-envelope text-gray-400"></i>
+                        </div>
+                        <input id="resetEmail" name="resetEmail" type="email" required
+                            class="appearance-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
+                            placeholder="邮箱地址">
+                    </div>
+                </div>
+                <div class="flex space-x-4">
+                    <div class="flex-1">
+                        <label for="resetCode" class="sr-only">验证码</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-key text-gray-400"></i>
+                            </div>
+                            <input id="resetCode" name="resetCode" type="text" required
+                                class="appearance-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
+                                placeholder="验证码">
+                        </div>
+                    </div>
+                    <button type="button" onclick="sendResetCode()" id="sendResetCodeBtn"
+                        class="px-4 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-md font-medium text-sm whitespace-nowrap">
+                        发送验证码
+                    </button>
+                </div>
+                <div>
+                    <label for="newPassword" class="sr-only">新密码</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <input id="newPassword" name="newPassword" type="password" required
+                            class="appearance-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
+                            placeholder="新密码（至少6位）">
+                    </div>
+                </div>
+                <div>
+                    <label for="confirmNewPassword" class="sr-only">确认新密码</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <input id="confirmNewPassword" name="confirmNewPassword" type="password" required
+                            class="appearance-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
+                            placeholder="确认新密码">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex space-x-4">
+                <button type="button" onclick="showLogin()"
+                    class="flex-1 py-3 px-4 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                    返回登录
+                </button>
+                <button type="submit"
+                    class="flex-1 py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                    重置密码
+                </button>
+            </div>
+        </form>
+
+        <div id="errorMessage" class="hidden mt-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-md">
+        </div>
+        <div id="successMessage" class="hidden mt-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded-md">
+        </div>
+    </div>
+</div>
+
+{% block extra_scripts %}
+<script>
+let countdown = 0;
+let countdownInterval = null;
+
+async function loadSiteSettings() {
+    try {
+        const response = await fetch('/api/auth/settings');
+        if (response.ok) {
+            const settings = await response.json();
+            
+            // 更新站点名称
+            if (settings.site_name) {
+                document.getElementById('siteName').textContent = settings.site_name;
+                // 更新页面标题
+                document.title = document.title.replace('VeviFlow', settings.site_name);
+            }
+            
+            // 强制使用默认Logo，不更新站点Logo
+            // if (settings.site_logo) {
+            //     const logoContainer = document.getElementById('siteLogoContainer');
+            //     logoContainer.innerHTML = `<img src="${settings.site_logo}" alt="站点Logo" class="w-full h-full object-contain">`;
+            // }
+        }
+    } catch (error) {
+        console.error('加载站点设置失败:', error);
+    }
+}
+
+function showLogin() {
+    document.getElementById('loginForm').classList.remove('hidden');
+    document.getElementById('resetPasswordForm').classList.add('hidden');
+    document.getElementById('formTitle').textContent = '登录您的账户';
+    document.getElementById('formSubtitle').innerHTML = '还没有账户？ <a href="/register" class="font-medium text-blue-600 hover:text-blue-500">立即注册</a>';
+    hideMessages();
+}
+
+function showResetPassword() {
+    document.getElementById('loginForm').classList.add('hidden');
+    document.getElementById('resetPasswordForm').classList.remove('hidden');
+    document.getElementById('formTitle').textContent = '重置密码';
+    document.getElementById('formSubtitle').innerHTML = '记得密码了？ <a href="#" onclick="showLogin(); return false;" class="font-medium text-blue-600 hover:text-blue-500">返回登录</a>';
+    hideMessages();
+}
+
+function hideMessages() {
+    document.getElementById('errorMessage').classList.add('hidden');
+    document.getElementById('successMessage').classList.add('hidden');
+}
+
+function showError(message) {
+    const errorElement = document.getElementById('errorMessage');
+    errorElement.textContent = message;
+    errorElement.classList.remove('hidden');
+    document.getElementById('successMessage').classList.add('hidden');
+}
+
+function showSuccess(message) {
+    const successElement = document.getElementById('successMessage');
+    successElement.textContent = message;
+    successElement.classList.remove('hidden');
+    document.getElementById('errorMessage').classList.add('hidden');
+}
+
+function updateCountdown() {
+    const btn = document.getElementById('sendResetCodeBtn');
+    if (countdown > 0) {
+        btn.disabled = true;
+        btn.textContent = `${countdown}秒后重试`;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+        countdown--;
+    } else {
+        btn.disabled = false;
+        btn.textContent = '发送验证码';
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+        }
+    }
+}
+
+async function sendResetCode() {
+    const email = document.getElementById('resetEmail').value;
+    if (!email) {
+        showError('请输入邮箱地址');
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/verification/send-code', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                email: email,
+                type: 'reset_password'
+            })
+        });
+
+        if (response.ok) {
+            showSuccess('验证码已发送，请查收邮件');
+            countdown = 60;
+            updateCountdown();
+            countdownInterval = setInterval(updateCountdown, 1000);
+        } else {
+            const error = await response.json();
+            showError(error.detail || '发送验证码失败');
+        }
+    } catch (error) {
+        showError('发送验证码失败，请稍后重试');
+    }
+}
+
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const errorMessage = document.getElementById('errorMessage');
+    
+    hideMessages();
+    
+    try {
+        const response = await axios.post('/api/auth/login', {
+            username: username,
+            password: password
+        });
+        
+        if (response.data.token) {
+            localStorage.setItem('token', response.data.token);
+            localStorage.setItem('user', JSON.stringify(response.data.user));
+            window.location.href = '/dashboard';
+        }
+    } catch (error) {
+        let errorText = '登录失败，请检查您的用户名和密码';
+        if (error.response && error.response.data) {
+            if (typeof error.response.data.detail === 'string') {
+                errorText = error.response.data.detail;
+            } else if (error.response.data.message) {
+                errorText = error.response.data.message;
+            }
+        }
+        showError(errorText);
+    }
+});
+
+document.getElementById('resetPasswordForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const email = document.getElementById('resetEmail').value;
+    const code = document.getElementById('resetCode').value;
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+    
+    hideMessages();
+    
+    if (newPassword !== confirmNewPassword) {
+        showError('两次输入的密码不一致');
+        return;
+    }
+    
+    if (newPassword.length < 6) {
+        showError('新密码至少需要6位');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/verification/reset-password', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                email: email,
+                code: code,
+                new_password: newPassword
+            })
+        });
+        
+        if (response.ok) {
+            showSuccess('密码重置成功！请使用新密码登录');
+            setTimeout(() => {
+                showLogin();
+            }, 2000);
+        } else {
+            const error = await response.json();
+            showError(error.detail || '密码重置失败');
+        }
+    } catch (error) {
+        showError('密码重置失败，请稍后重试');
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadSiteSettings();
+});
+</script>
+{% endblock %}
+{% endblock %}

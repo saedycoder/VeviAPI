@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+
+{% block title %}管理后台 - VeviFlow{% endblock %}
+
+{% block content %}
+<div class="flex h-screen bg-gray-100">
+    <aside class="w-64 bg-gray-800 text-white flex flex-col">
+        <div class="p-4 border-b border-gray-700">
+            <div class="flex items-center">
+                <img src="/static/images/favicon.png" alt="Logo" class="w-8 h-8 object-contain mr-2">
+                <span class="text-xl font-bold">VeviFlow Admin</span>
+            </div>
+        </div>
+        <nav class="p-4 flex-1 overflow-y-auto hide-scrollbar">
+            <ul class="space-y-2">
+                <li>
+                    <a href="/admin" class="flex items-center p-3 bg-gray-700 rounded-lg">
+                        <i class="fas fa-tachometer-alt mr-3"></i>
+                        控制台
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/users" class="flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-users mr-3"></i>
+                        用户管理
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/keys" class="flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-key mr-3"></i>
+                        密钥管理
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/models" class="flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-cube mr-3"></i>
+                        模型管理
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/pricing" class="flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-tags mr-3"></i>
+                        价格管理
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/providers" class="flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-truck mr-3"></i>
+                        供应商管理
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/redemption" class="flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-ticket-alt mr-3"></i>
+                        兑换码管理
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/usage" class="flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-chart-bar mr-3"></i>
+                        使用统计
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/settings" class="flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-cog mr-3"></i>
+                        系统设置
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div class="p-4 border-t border-gray-700">
+            <div class="flex items-center">
+                <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm font-medium">管理员</p>
+                    <p class="text-xs text-gray-400">admin@veviflow.com</p>
+                </div>
+            </div>
+            <button onclick="logout()" class="mt-3 w-full flex items-center justify-center p-2 text-gray-300 hover:bg-gray-700 rounded-lg">
+                <i class="fas fa-sign-out-alt mr-2"></i>
+                退出登录
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-auto">
+        <header class="bg-white shadow-sm p-4">
+            <div class="flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-gray-800">管理控制台</h1>
+                <div class="flex items-center space-x-4">
+                    <div class="text-sm text-gray-600">
+                        <span class="font-medium">v3.0.0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">总用户数</p>
+                            <p class="text-3xl font-bold text-gray-800" id="stat-users">0</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-users text-blue-600"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">API 密钥</p>
+                            <p class="text-3xl font-bold text-gray-800" id="stat-keys">0</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-key text-green-600"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">今日请求</p>
+                            <p class="text-3xl font-bold text-gray-800" id="stat-today">0</p>
+                        </div>
+                        <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-exchange-alt text-yellow-600"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">总收入</p>
+                            <p class="text-3xl font-bold text-gray-800" id="stat-revenue">¥0.00</p>
+                        </div>
+                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-yen-sign text-purple-600"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h2 class="text-lg font-bold text-gray-800 mb-4">快捷操作</h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        <a href="/admin/users" class="p-4 border rounded-lg hover:border-blue-500 hover:bg-blue-50 text-center transition-colors">
+                            <i class="fas fa-user-plus text-blue-600 text-2xl mb-2"></i>
+                            <p class="text-sm font-medium text-gray-700">添加用户</p>
+                        </a>
+                        <a href="/admin/models" class="p-4 border rounded-lg hover:border-green-500 hover:bg-green-50 text-center transition-colors">
+                            <i class="fas fa-plus-circle text-green-600 text-2xl mb-2"></i>
+                            <p class="text-sm font-medium text-gray-700">添加模型</p>
+                        </a>
+                        <a href="/admin/providers" class="p-4 border rounded-lg hover:border-purple-500 hover:bg-purple-50 text-center transition-colors">
+                            <i class="fas fa-truck text-purple-600 text-2xl mb-2"></i>
+                            <p class="text-sm font-medium text-gray-700">添加供应商</p>
+                        </a>
+                        <a href="/admin/settings" class="p-4 border rounded-lg hover:border-orange-500 hover:bg-orange-50 text-center transition-colors">
+                            <i class="fas fa-cog text-orange-600 text-2xl mb-2"></i>
+                            <p class="text-sm font-medium text-gray-700">系统设置</p>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h2 class="text-lg font-bold text-gray-800 mb-4">系统状态</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">数据库</span>
+                            <span class="flex items-center text-green-600">
+                                <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                                正常
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">API 服务</span>
+                            <span class="flex items-center text-green-600">
+                                <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                                正常
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">供应商连接</span>
+                            <span id="provider-status" class="flex items-center text-yellow-600">
+                                <span class="w-2 h-2 bg-yellow-500 rounded-full mr-2"></span>
+                                待配置
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 bg-white p-6 rounded-xl shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-bold text-gray-800">最近注册用户</h2>
+                    <a href="/admin/users" class="text-blue-600 hover:text-blue-700 text-sm font-medium">查看全部</a>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">ID</th>
+                                <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">用户名</th>
+                                <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">邮箱</th>
+                                <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">余额</th>
+                                <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">注册时间</th>
+                                <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-users-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/login';
+}
+
+async function loadStats() {
+    const token = localStorage.getItem('token');
+    try {
+        const response = await fetch('/api/admin/usage-stats', {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            document.querySelector('#stat-users').textContent = data.total_users;
+            document.querySelector('#stat-keys').textContent = data.total_api_keys;
+            document.querySelector('#stat-today').textContent = data.today_requests;
+            document.querySelector('#stat-revenue').textContent = '¥' + data.total_revenue.toFixed(2);
+            
+            // 更新供应商连接状态
+            const providerStatus = document.querySelector('#provider-status');
+            if (data.provider_status === '正常') {
+                providerStatus.innerHTML = '<span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>正常';
+                providerStatus.className = 'flex items-center text-green-600';
+            } else {
+                providerStatus.innerHTML = '<span class="w-2 h-2 bg-yellow-500 rounded-full mr-2"></span>待配置';
+                providerStatus.className = 'flex items-center text-yellow-600';
+            }
+        }
+    } catch (error) {
+        console.error('加载统计数据失败:', error);
+    }
+}
+
+async function loadRecentUsers() {
+    const token = localStorage.getItem('token');
+    try {
+        const response = await fetch('/api/admin/recent-users', {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        
+        if (response.ok) {
+            const users = await response.json();
+            const tbody = document.querySelector('#recent-users-tbody');
+            tbody.innerHTML = '';
+            
+            users.forEach(user => {
+                const initial = user.username.charAt(0).toUpperCase();
+                const createdDate = user.created_at ? new Date(user.created_at + 'Z') : null;
+                const dateStr = createdDate ? 
+                    (createdDate.getFullYear() + '-' + 
+                    String(createdDate.getMonth() + 1).padStart(2, '0') + '-' + 
+                    String(createdDate.getDate()).padStart(2, '0')) : '-';
+                
+                const tr = document.createElement('tr');
+                tr.className = 'border-b hover:bg-gray-50';
+                tr.innerHTML = `
+                    <td class="py-3 px-4 text-sm text-gray-700">${user.id}</td>
+                    <td class="py-3 px-4 text-sm text-gray-700">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm mr-2">${initial}</div>
+                            ${user.username}
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 text-sm text-gray-700">${user.email}</td>
+                    <td class="py-3 px-4 text-sm text-gray-700">¥${user.balance.toFixed(2)}</td>
+                    <td class="py-3 px-4 text-sm text-gray-500">${dateStr}</td>
+                    <td class="py-3 px-4">
+                        <button onclick="editUser(${user.id})" class="text-blue-600 hover:text-blue-800 mr-2">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteUser(${user.id})" class="text-red-600 hover:text-red-800">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    } catch (error) {
+        console.error('加载最近用户失败:', error);
+    }
+}
+
+function editUser(userId) {
+    window.location.href = '/admin/users';
+}
+
+async function deleteUser(userId) {
+    if (!confirm('确定要删除此用户吗？')) {
+        return;
+    }
+    
+    const token = localStorage.getItem('token');
+    try {
+        const response = await fetch(`/api/admin/users/${userId}`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        
+        if (response.ok) {
+            alert('用户删除成功');
+            loadStats();
+            loadRecentUsers();
+        } else {
+            const error = await response.json();
+            alert(error.detail || '删除失败');
+        }
+    } catch (error) {
+        console.error('删除用户失败:', error);
+        alert('删除失败，请稍后重试');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        window.location.href = '/login';
+        return;
+    }
+    
+    loadStats();
+    loadRecentUsers();
+});
+</script>
+{% endblock %}
