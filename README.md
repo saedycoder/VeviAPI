@@ -13,6 +13,7 @@ VeviAPI 是一个专业的AI聚合平台，提供完整的OpenAI兼容API接口�
 ## 🚀 功能特性
 
 - ✅ OpenAI兼容API接口
+- ✅ Ollama兼容API接口
 - ✅ 多供应商支持
 - ✅ 用户管理系统
 - ✅ API密钥管理
@@ -46,6 +47,38 @@ python main.py
 ### 访问
 - **前端界面**: http://127.0.0.1:8000
 - **管理员账户**: admin / admin123
+
+---
+
+## 演示图片
+![1](/演示图片/1.png)
+![2](/演示图片/2.png)
+![3](/演示图片/3.png)
+![4](/演示图片/4.png)
+![5](/演示图片/5.png)
+![6](/演示图片/6.png)
+![7](/演示图片/7.png)
+![8](/演示图片/8.png)
+![9](/演示图片/9.png)
+![9](/演示图片/10.png)
+![10](/演示图片/11.png)
+![11](/演示图片/12.png)
+![12](/演示图片/13.png)
+![13](/演示图片/14.png)
+![14](/演示图片/15.png)
+![15](/演示图片/16.png)
+![16](/演示图片/17.png)
+![17](/演示图片/18.png)
+![18](/演示图片/19.png)
+![19](/演示图片/20.png)
+![20](/演示图片/21.png)
+![21](/演示图片/22.png)
+![23](/演示图片/23.png)
+![24](/演示图片/24.png)
+![25](/演示图片/25.png)
+![26](/演示图片/26.png)
+![27](/演示图片/27.png)
+![28](/演示图片/28.png)
 
 ---
 
@@ -88,8 +121,8 @@ python main.py
 
 ## 🤝 购买许可
 
-- **官网**: https://veviapi.com
-- **邮箱**: contact@veviapi.com
+- **官网**: https://ai.hfkjvip.cn
+- **邮箱**: wyzcvip@foxmail.com
 - **QQ**: 3486773945
 
 ---
@@ -97,7 +130,7 @@ python main.py
 ## 📄 版权声明
 
 Powered by VeviAPI
-Copyright (c) 2026 VeviFlow Team
+Copyright (c) 2026 Hefei Weiyu Zhichuang Network Technology Co., Ltd.
 
 ---
 
